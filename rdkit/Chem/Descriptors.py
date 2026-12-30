@@ -254,7 +254,7 @@ class PropertyFunctor(rdMolDescriptors.PythonPropertyFunctor):
     raise NotImplementedError("Please implement the __call__ method")
 
 
-def CalcMolDescriptors(mol, missingVal=None, silent=True):
+def CalcMolDescriptors(mol, missingVal=None, silent=True, *, legacy=False):
   ''' calculate the full set of descriptors for a molecule
     
     Parameters
@@ -264,14 +264,24 @@ def CalcMolDescriptors(mol, missingVal=None, silent=True):
                  This will be used if a particular descriptor cannot be calculated
     silent : bool, optional
              if True then exception messages from descriptors will be displayed
+    legacy : bool, optional
+             Use the 2025.09.4 NumHAcceptors and strict NumRotatableBonds
+             definitions. Other descriptors are unchanged.
 
     Returns
     -------
     dict 
          A dictionary with decriptor names as keys and the descriptor values as values
     '''
+  overrides = {}
+  if legacy is not False:
+    from rdkit.Chem.PropertyOptions import PropertyOptions
+    options = PropertyOptions(legacy=legacy)
+    overrides = {'NumHAcceptors': options.NumHAcceptors,
+                 'NumRotatableBonds': options.NumRotatableBonds}
   res = {}
   for nm, fn in _descList:
+    fn = overrides.get(nm, fn)
     # some of the descriptor fucntions can throw errors if they fail, catch those here:
     try:
       val = fn(mol)

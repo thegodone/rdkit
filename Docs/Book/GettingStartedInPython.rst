@@ -2378,6 +2378,35 @@ centralized :py:mod:`rdkit.Chem.Descriptors` module :
   >>> Descriptors.MolLogP(m)
   1.3848
 
+Choosing native or legacy property definitions
+++++++++++++++++++++++++++++++++++++++++++++++
+
+For comparisons with RDKit 2025.09.4, select the definitions on each call.
+The default is the installed release. The same option controls the aromatic
+nitrogen acceptor rule, strict rotatable bonds and Kekulé assignment for MMFF.
+
+.. code-block:: python
+
+  >>> from rdkit.Chem.PropertyOptions import PropertyOptions
+  >>> mol = Chem.MolFromSmiles("Cn1cccc1")
+  >>> for legacy in (False, True):
+  ...   props = PropertyOptions(legacy=legacy)
+  ...   work = Chem.AddHs(mol)
+  ...   mmff = props.MMFFGetMoleculeProperties(work, mmffVariant="MMFF94s")
+  ...   print(props.NumHAcceptors(mol), props.NumRotatableBonds(work))
+  0 0
+  1 1
+
+Use a fresh molecule for each MMFF call because it changes aromaticity in
+place. To choose a Kekulé form directly, call props.Kekulize(mol).
+Legacy mode uses noncanonical atom order. A different ring traversal can
+still produce an equivalent resonance form with different bond positions.
+
+Lipinski.NumHAcceptors, Lipinski.NumRotatableBonds and
+Descriptors.CalcMolDescriptors also accept the keyword legacy=True.
+The descriptor dictionary changes only those two counts. The flag does not
+alter other calls, C++ defaults or model inputs already cached.
+
 Calculating All Descriptors
 ===========================
 

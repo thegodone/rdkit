@@ -50,7 +50,14 @@ NumHDonors = lambda x: rdMolDescriptors.CalcNumHBD(x)
 NumHDonors.__doc__ = "Number of Hydrogen Bond Donors"
 NumHDonors.version = "1.0.0"
 _HDonors = lambda x, y=HDonorSmarts: x.GetSubstructMatches(y, uniquify=1)
-NumHAcceptors = lambda x: rdMolDescriptors.CalcNumHBA(x)
+
+def NumHAcceptors(x, *, legacy=False):
+  if legacy is False:
+    return rdMolDescriptors.CalcNumHBA(x)
+  from rdkit.Chem.PropertyOptions import PropertyOptions
+  return PropertyOptions(legacy=legacy).NumHAcceptors(x)
+
+
 NumHAcceptors.__doc__ = "Number of Hydrogen Bond Acceptors"
 NumHAcceptors.version = "2.0.0"
 _HAcceptors = lambda x, y=HAcceptorSmarts: x.GetSubstructMatches(y, uniquify=1)
@@ -58,7 +65,14 @@ NumHeteroatoms = lambda x: rdMolDescriptors.CalcNumHeteroatoms(x)
 NumHeteroatoms.__doc__ = "Number of Heteroatoms"
 NumHeteroatoms.version = "1.0.0"
 _Heteroatoms = lambda x, y=HeteroatomSmarts: x.GetSubstructMatches(y, uniquify=1)
-NumRotatableBonds = lambda x: rdMolDescriptors.CalcNumRotatableBonds(x)
+
+def NumRotatableBonds(x, *, legacy=False):
+  if legacy is False:
+    return rdMolDescriptors.CalcNumRotatableBonds(x)
+  from rdkit.Chem.PropertyOptions import PropertyOptions
+  return PropertyOptions(legacy=legacy).NumRotatableBonds(x)
+
+
 NumRotatableBonds.__doc__ = "Number of Rotatable Bonds"
 NumRotatableBonds.version = "1.0.0"
 _RotatableBonds = lambda x, y=RotatableBondSmarts: x.GetSubstructMatches(y, uniquify=1)
